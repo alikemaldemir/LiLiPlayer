@@ -264,12 +264,12 @@ fun PlayerScreen(state: PlayerUiState, request: PlayRequest, isTv: Boolean, acti
 @Composable
 private fun Controls(state: PlayerUiState, request: PlayRequest, live: Boolean, edge: Dp, actions: PlayerActions) {
     val playFocus = remember { FocusRequester() }
+    val barFocus = remember { FocusRequester() }
     // Kontroller açıldığında veya panel kapanıp geri dönüldüğünde odak ilerleme çubuğuna (canlıda Duraklat düğmesine) gelir.
     RequestFocus(if (live) playFocus else barFocus)
     val item = request.items[state.index]
     val hasNext = (item.type == MediaType.EPISODE && state.index < request.items.size - 1) ||
         (item.type == MediaType.CHANNEL && request.items.size > 1)
-    val barFocus = remember { FocusRequester() }
     val entries = buildList {
         add(MenuEntry(if (state.playWhenReady) "Duraklat" else "Oynat",
             if (state.playWhenReady) Glyph.PAUSE else Glyph.PLAY) { actions.togglePlay() })
