@@ -49,9 +49,13 @@ import com.liliplayer.tv.ui.main.MainViewModel
 import com.liliplayer.tv.ui.theme.LiLiColors
 import com.liliplayer.tv.ui.theme.LiLiDimens
 
-private val listPadding = PaddingValues(
-    horizontal = 32.dp, vertical = LiLiDimens.SafeVertical,
-)
+/** İçerik en çok 720 dp genişlikte ve sayfanın ortasında durur. */
+@Composable
+private fun centeredPadding(): PaddingValues {
+    val widthDp = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
+    val side = ((widthDp - LiLiDimens.RailCollapsed.value - 720f) / 2f).coerceAtLeast(24f).dp
+    return PaddingValues(horizontal = side, vertical = LiLiDimens.SafeVertical)
+}
 
 @Composable
 fun SettingsScreen(model: MainViewModel) {
@@ -88,7 +92,7 @@ fun SettingsScreen(model: MainViewModel) {
 
     LazyColumn(
         Modifier.fillMaxSize(),
-        contentPadding = listPadding,
+        contentPadding = centeredPadding(),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item { Text("IPTV Listesi", style = MaterialTheme.typography.headlineSmall) }
@@ -272,7 +276,7 @@ private fun HiddenScreen(model: MainViewModel, onClose: () -> Unit) {
 
     LazyColumn(
         Modifier.fillMaxSize(),
-        contentPadding = listPadding,
+        contentPadding = centeredPadding(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         item { TextButton("‹ Geri", onClose, Modifier.focusRequester(first)) }

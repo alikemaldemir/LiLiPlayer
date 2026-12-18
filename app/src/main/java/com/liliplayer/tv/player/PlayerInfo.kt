@@ -38,10 +38,10 @@ fun languageName(code: String?, fallback: String): String {
 }
 
 /** Bölümün sonuna bu kadar kala "Sonraki Bölüme Geç" uyarısı çıkar. */
-const val NEXT_EPISODE_WINDOW_MS = 20_000L
+const val NEXT_EPISODE_WINDOW_MS = 45_000L
 
 /**
- * Yalnızca dizi bölümlerinde, sonraki bölüm varsa ve bölümün son 20 saniyesindeyken true.
+ * Yalnızca dizi bölümlerinde, sonraki bölüm varsa ve bölümün son 45 saniyesindeyken true.
  * Çok kısa videolarda (1 dakikadan kısa) hemen görünmesin diye gösterilmez.
  */
 fun showNextEpisodePrompt(isEpisode: Boolean, hasNext: Boolean, position: Long, duration: Long): Boolean {

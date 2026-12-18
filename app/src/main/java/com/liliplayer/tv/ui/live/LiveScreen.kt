@@ -115,7 +115,8 @@ fun LiveScreen(model: MainViewModel) {
                     if (query.isEmpty()) "Kanal ara" else "✕ $query",
                     {
                         if (query.isEmpty()) {
-                            showInput(context, "Kanal ara", "") { model.selectedCategory["liveQuery"] = it }
+                            showInput(context, "Kanal ara", model.selectedCategory["liveQuery"].orEmpty(),
+                                onChange = { model.selectedCategory["liveQuery"] = it }) { model.selectedCategory["liveQuery"] = it }
                         } else model.selectedCategory["liveQuery"] = ""
                     },
                     Modifier.fillMaxWidth(),

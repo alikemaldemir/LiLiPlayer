@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
@@ -67,8 +68,17 @@ fun CategoryPanel(
     if (open) {
         // Açılışta seçili kategori ekranda olsun diye liste oradan başlar.
         val listState = remember { LazyListState((selectedIndex - 1).coerceAtLeast(0)) }
+        // Odak panelin içindeyken sonra dışarı (sağdaki içeriğe) geçerse panel yine küçülür.
+        var hadFocus by remember { mutableStateOf(false) }
+        val windowInfo = LocalWindowInfo.current
         LazyColumn(
-            Modifier.width(width).fillMaxHeight(),
+            Modifier.width(width).fillMaxHeight().onFocusChanged {
+                if (it.hasFocus) hadFocus = true
+                else if (hadFocus && windowInfo.isWindowFocused) {
+                    hadFocus = false
+                    onOpenChange(false)
+                }
+            },
             state = listState,
             contentPadding = PaddingValues(horizontal = 12.dp, vertical = LiLiDimens.SafeVertical),
             verticalArrangement = Arrangement.spacedBy(8.dp),

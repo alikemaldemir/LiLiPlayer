@@ -65,3 +65,6 @@ APK yolu: `app/build/outputs/apk/debug/app-debug.apk`
 
 ## 0.8.0: uygulama içi güncelleme (Aşama 7)
 Ayarlar > Uygulama Güncellemesi. Güncellemeler GitHub Releases'tan, SHA-256 ve imza kontrolüyle iner. Yayın adımları: `docs/RELEASING.md`.
+
+## 0.8.1
+Sonraki bölüm uyarısı son 45 sn; çubukta basılı tutma/sürükleme ile sarma; menü ve kategori panelinin odakla küçülmesi; aramanın anında açılması ve yazarken sonuçların güncellenmesi; ortalanmış ayarlar ve oynatıcı kontrolleri; şeffaf altyazı zemini.

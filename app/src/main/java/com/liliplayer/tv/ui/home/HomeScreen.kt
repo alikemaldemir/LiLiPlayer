@@ -127,7 +127,7 @@ private fun HeroBanner(
     Box(
         Modifier
             .fillMaxWidth()
-            .height(300.dp)
+            .height(340.dp)
             .background(
                 Brush.linearGradient(
                     listOf(LiLiColors.Background, LiLiColors.Blue.copy(alpha = 0.35f),
@@ -161,7 +161,7 @@ private fun HeroBanner(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text("ÖNE ÇIKAN", style = MaterialTheme.typography.labelLarge, color = LiLiColors.Turquoise)
-            Text(item.title, style = MaterialTheme.typography.displayMedium,
+            Text(item.title, style = MaterialTheme.typography.displaySmall,
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(item.subtitle, style = MaterialTheme.typography.bodySmall, color = LiLiColors.Muted)
             Text(item.description, style = MaterialTheme.typography.bodyLarge,

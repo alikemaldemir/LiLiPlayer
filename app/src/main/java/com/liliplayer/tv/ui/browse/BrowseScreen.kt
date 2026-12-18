@@ -198,10 +198,16 @@ fun SearchScreen(model: MainViewModel) {
             .take(120)
             .toList()
     }
+    val openSearch = {
+        showInput(context, "Ara", model.selectedCategory["search"].orEmpty(),
+            onChange = { model.selectedCategory["search"] = it }) { model.selectedCategory["search"] = it }
+    }
+    // Arama bölümüne girer girmez yazı penceresi açılır.
+    LaunchedEffect(Unit) { if (query.isEmpty()) openSearch() }
     Column(Modifier.fillMaxSize()) {
         TextButton(
             if (query.isEmpty()) "Kanal, film veya dizi ara" else "Arama: $query",
-            { showInput(context, "Ara", "") { model.selectedCategory["search"] = it } },
+            { openSearch() },
             Modifier.padding(start = 16.dp, top = LiLiDimens.SafeVertical),
         )
         if (results.isEmpty()) {

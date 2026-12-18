@@ -19,6 +19,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -50,6 +52,14 @@ fun AppShell(model: MainViewModel = viewModel()) {
     var railFocused by remember { mutableStateOf(false) }
     val railRequesters = remember { Section.entries.associateWith { FocusRequester() } }
     val contentFocus = remember { FocusRequester() }
+    // Menüden bir bölüme basılınca menü küçülsün: odak içeriğe geçer (ekranın kendi odağı varsa ona dokunulmaz).
+    var focusContentTick by remember { mutableStateOf(0) }
+    val railStillFocused by rememberUpdatedState(railFocused)
+    LaunchedEffect(focusContentTick) {
+        if (focusContentTick == 0) return@LaunchedEffect
+        repeat(4) { withFrameNanos { } }
+        if (railStillFocused) runCatching { contentFocus.requestFocus() }
+    }
     // Açılışta sessiz güncelleme denetimi; yeni sürüm varsa (her sürüm için bir kez) sorulur.
     val updateState by model.updater.state.collectAsState()
     var promptedVersion by rememberSaveable { mutableStateOf(0L) }
@@ -139,6 +149,7 @@ fun AppShell(model: MainViewModel = viewModel()) {
                 model.lastOpened = null
                 model.clearSearch()
                 section = it
+                focusContentTick++
             },
             onFocusChange = { railFocused = it },
             onExit = ::confirmExit,

@@ -10,6 +10,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -150,6 +151,20 @@ fun PlayerScreen(state: PlayerUiState, request: PlayRequest, isTv: Boolean, acti
                     setShowBuffering(PlayerView.SHOW_BUFFERING_ALWAYS)
                     isFocusable = false
                     keepScreenOn = true
+                    // Altyazı: şeffaf zemin, yazının kenarında ince koyu çizgi (videoyu kapatmaz, okunur kalır).
+                    subtitleView?.apply {
+                        setApplyEmbeddedStyles(false)
+                        setStyle(
+                            androidx.media3.ui.CaptionStyleCompat(
+                                android.graphics.Color.WHITE,
+                                android.graphics.Color.TRANSPARENT,
+                                android.graphics.Color.TRANSPARENT,
+                                androidx.media3.ui.CaptionStyleCompat.EDGE_TYPE_OUTLINE,
+                                android.graphics.Color.BLACK,
+                                null,
+                            ),
+                        )
+                    }
                 }
             },
             update = { it.player = state.player },
@@ -265,6 +280,8 @@ fun PlayerScreen(state: PlayerUiState, request: PlayRequest, isTv: Boolean, acti
 private fun Controls(state: PlayerUiState, request: PlayRequest, live: Boolean, edge: Dp, actions: PlayerActions) {
     val playFocus = remember { FocusRequester() }
     val barFocus = remember { FocusRequester() }
+    // Çubukta basılı tutarak veya sürükleyerek seçilen konum (0..1); bırakılınca uygulanır.
+    var scrub by remember { mutableStateOf<Float?>(null) }
     // Kontroller açıldığında veya panel kapanıp geri dönüldüğünde odak ilerleme çubuğuna (canlıda Duraklat düğmesine) gelir.
     RequestFocus(if (live) playFocus else barFocus)
     val item = request.items[state.index]
@@ -291,17 +308,19 @@ private fun Controls(state: PlayerUiState, request: PlayRequest, live: Boolean, 
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(formatTime(state.position), style = MaterialTheme.typography.bodyLarge)
+            val shownPosition = scrub?.let { (it * state.duration).toLong() } ?: state.position
+            Text(formatTime(shownPosition), style = MaterialTheme.typography.bodyLarge)
             if (live) {
                 Text("CANLI", color = LiLiColors.Turquoise, style = MaterialTheme.typography.labelLarge)
             } else {
-                ProgressBar(state, actions, barFocus)
+                ProgressBar(state, actions, barFocus, scrub) { scrub = it }
                 Text(formatTime(state.duration), style = MaterialTheme.typography.bodyLarge)
             }
         }
         LazyRow(
+            modifier = Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
         ) {
             items(entries.size) { i ->
                 val entry = entries[i]
@@ -319,9 +338,13 @@ private fun Controls(state: PlayerUiState, request: PlayRequest, live: Boolean, 
  * OK duraklatır/oynatır. Dokunmayla istenen noktaya gidilir.
  */
 @Composable
-private fun RowScope.ProgressBar(state: PlayerUiState, actions: PlayerActions, focus: FocusRequester) {
+private fun RowScope.ProgressBar(
+    state: PlayerUiState, actions: PlayerActions, focus: FocusRequester,
+    scrub: Float?, onScrub: (Float?) -> Unit,
+) {
     val duration = state.duration
-    val fraction = if (duration > 0) (state.position.toFloat() / duration).coerceIn(0f, 1f) else 0f
+    val playing = if (duration > 0) (state.position.toFloat() / duration).coerceIn(0f, 1f) else 0f
+    val fraction = scrub ?: playing
     var focused by remember { mutableStateOf(false) }
     var okDown by remember { mutableStateOf(false) }
     val thickness = if (focused) 10.dp else 6.dp
@@ -336,8 +359,22 @@ private fun RowScope.ProgressBar(state: PlayerUiState, actions: PlayerActions, f
                 val down = native.action == android.view.KeyEvent.ACTION_DOWN
                 when (native.keyCode) {
                     android.view.KeyEvent.KEYCODE_DPAD_LEFT, android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                        if (down && native.repeatCount == 0) {
-                            actions.seek(if (native.keyCode == android.view.KeyEvent.KEYCODE_DPAD_LEFT) -1 else 1)
+                        val dir = if (native.keyCode == android.view.KeyEvent.KEYCODE_DPAD_LEFT) -1 else 1
+                        if (down) {
+                            // Basılı tutunca (tuş tekrarı) çubuk istenen yere akıcı kayar; hız giderek artar.
+                            if (native.repeatCount > 0 && duration > 0) {
+                                val step = (0.001f + 0.0002f * native.repeatCount).coerceAtMost(0.01f)
+                                    .coerceAtLeast(1000f / duration)
+                                onScrub(((scrub ?: playing) + dir * step).coerceIn(0f, 1f))
+                                actions.interact()
+                            }
+                        } else {
+                            // Bırakınca: kaydırma varsa o konuma git; kısa basışsa 30/45/60… sn birikimli sarma.
+                            val target = scrub
+                            if (target != null) {
+                                actions.seekToFraction(target)
+                                onScrub(null)
+                            } else actions.seek(dir)
                         }
                         true
                     }
@@ -357,6 +394,16 @@ private fun RowScope.ProgressBar(state: PlayerUiState, actions: PlayerActions, f
             .focusable()
             .pointerInput(duration) {
                 detectTapGestures { offset -> if (duration > 0) actions.seekToFraction(offset.x / size.width) }
+            }
+            .pointerInput(duration) {
+                // Dokunmatik: parmağı sürükleyerek istenen yere git.
+                detectHorizontalDragGestures(
+                    onDragStart = { offset -> if (duration > 0) onScrub((offset.x / size.width).coerceIn(0f, 1f)) },
+                    onDragEnd = { scrub?.let { actions.seekToFraction(it) }; onScrub(null) },
+                    onDragCancel = { onScrub(null) },
+                ) { change, _ ->
+                    if (duration > 0) onScrub((change.position.x / size.width).coerceIn(0f, 1f))
+                }
             },
         contentAlignment = Alignment.CenterStart,
     ) {
@@ -415,7 +462,7 @@ private fun GlyphButton(glyph: Glyph, description: String, onClick: () -> Unit, 
     }
 }
 
-/** Dizide son 20 saniyede sağ altta çıkan "Sonraki Bölüme Geç" uyarısı. */
+/** Dizide son 45 saniyede sağ altta çıkan "Sonraki Bölüme Geç" uyarısı. */
 @Composable
 private fun NextEpisodePrompt(isTv: Boolean, edge: Dp, onClick: () -> Unit, modifier: Modifier = Modifier) {
     FocusableSurface(

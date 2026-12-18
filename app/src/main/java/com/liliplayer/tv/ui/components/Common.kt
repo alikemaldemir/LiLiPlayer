@@ -68,7 +68,7 @@ fun RequestFocus(requester: FocusRequester, key: Any? = Unit) {
 
 /** TV klavyesiyle sorunsuz çalışması için sistem giriş penceresi kullanılır. */
 fun showInput(context: Context, title: String, initial: String, secret: Boolean = false,
-    number: Boolean = false, onDone: (String) -> Unit) {
+    number: Boolean = false, onChange: ((String) -> Unit)? = null, onDone: (String) -> Unit) {
     val input = EditText(context).apply {
         setSingleLine()
         inputType = if (number) {
@@ -79,14 +79,25 @@ fun showInput(context: Context, title: String, initial: String, secret: Boolean 
         }
         setText(initial)
         setSelection(initial.length)
+        // Yazarken sonuçlar arkada anında güncellenir.
+        if (onChange != null) addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: android.text.Editable?) = onChange(s?.toString().orEmpty().trim())
+        })
     }
     val dialog = AlertDialog.Builder(context, android.R.style.Theme_Material_Dialog_Alert)
         .setTitle(title)
         .setView(input)
         .setPositiveButton("Tamam") { _, _ -> onDone(input.text.toString().trim()) }
-        .setNegativeButton("Vazgeç", null)
+        .setNegativeButton("Vazgeç") { _, _ -> onChange?.invoke(initial) }
         .create()
     dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+    if (onChange != null) {
+        // Sonuçlar altta görünsün: pencere üstte, arka plan az karartılır.
+        dialog.window?.setGravity(android.view.Gravity.TOP)
+        dialog.window?.setDimAmount(0.25f)
+    }
     dialog.show()
     input.requestFocus()
 }
