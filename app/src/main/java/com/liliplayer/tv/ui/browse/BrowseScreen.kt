@@ -1,5 +1,23 @@
 package com.liliplayer.tv.ui.browse
 
+import com.liliplayer.tv.ui.theme.LiLiColors
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -68,7 +86,7 @@ fun BrowseScreen(model: MainViewModel, key: String, shelf: Shelf) {
             else -> shelf.items.filter { it.categoryId == selected }
         }
     }
-    var panelOpen by rememberSaveable(key) { mutableStateOf(true) }
+    var panelOpen by rememberSaveable(key, model.railEntry) { mutableStateOf(true) }
     var focusGrid by remember { mutableStateOf(false) }
     val selectedFocus = remember { FocusRequester() }
     val selectedIndex = when (selected) {
@@ -187,7 +205,6 @@ fun CollectionScreen(
 
 @Composable
 fun SearchScreen(model: MainViewModel) {
-    val context = LocalContext.current
     val query = model.selectedCategory["search"].orEmpty()
     val catalog = model.catalog
     val results = remember(catalog, query) {
@@ -198,18 +215,46 @@ fun SearchScreen(model: MainViewModel) {
             .take(120)
             .toList()
     }
-    val openSearch = {
-        showInput(context, "Ara", model.selectedCategory["search"].orEmpty(),
-            onChange = { model.selectedCategory["search"] = it }) { model.selectedCategory["search"] = it }
+    // Arama kutusu doğrudan sayfada: yazdıkça sonuçlar altta anında güncellenir (pencere/Tamam yok).
+    var text by remember { mutableStateOf(query) }
+    val focus = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
+    var fieldFocused by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        withFrameNanos { }
+        withFrameNanos { }
+        runCatching { focus.requestFocus() }
+        keyboard?.show()
     }
-    // Arama bölümüne girer girmez yazı penceresi açılır.
-    LaunchedEffect(Unit) { if (query.isEmpty()) openSearch() }
     Column(Modifier.fillMaxSize()) {
-        TextButton(
-            if (query.isEmpty()) "Kanal, film veya dizi ara" else "Arama: $query",
-            { openSearch() },
-            Modifier.padding(start = 16.dp, top = LiLiDimens.SafeVertical),
-        )
+        Box(
+            Modifier
+                .padding(start = 16.dp, end = 16.dp, top = LiLiDimens.SafeVertical)
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(LiLiColors.Surface)
+                .border(2.dp, if (fieldFocused) LiLiColors.Turquoise else Color.Transparent, RoundedCornerShape(12.dp))
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+        ) {
+            if (text.isEmpty()) Text("Kanal, film veya dizi ara", color = LiLiColors.Muted)
+            BasicTextField(
+                value = text,
+                onValueChange = {
+                    text = it
+                    model.selectedCategory["search"] = it.trim()
+                },
+                singleLine = true,
+                textStyle = TextStyle(color = LiLiColors.Text, fontSize = 20.sp),
+                cursorBrush = SolidColor(LiLiColors.Turquoise),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = {
+                    keyboard?.hide()
+                    focusManager.moveFocus(FocusDirection.Down)
+                }),
+                modifier = Modifier.fillMaxWidth().focusRequester(focus).onFocusChanged { fieldFocused = it.isFocused },
+            )
+        }
         if (results.isEmpty()) {
             Message(if (query.length < 2) "En az 2 harf yazın." else "Sonuç bulunamadı.")
         } else {

@@ -1,5 +1,6 @@
 package com.liliplayer.tv.ui.settings
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import android.content.Context
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -49,6 +50,18 @@ import com.liliplayer.tv.ui.main.MainViewModel
 import com.liliplayer.tv.ui.theme.LiLiColors
 import com.liliplayer.tv.ui.theme.LiLiDimens
 
+/** Ortalanmış metin. */
+@Composable
+private fun CText(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Unspecified,
+    style: androidx.compose.ui.text.TextStyle = androidx.tv.material3.LocalTextStyle.current,
+) {
+    Text(text, modifier.fillMaxWidth(), color = color, style = style,
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+}
+
 /** İçerik en çok 720 dp genişlikte ve sayfanın ortasında durur. */
 @Composable
 private fun centeredPadding(): PaddingValues {
@@ -93,15 +106,16 @@ fun SettingsScreen(model: MainViewModel) {
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = centeredPadding(),
+        horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        item { Text("IPTV Listesi", style = MaterialTheme.typography.headlineSmall) }
+        item { CText("IPTV Listesi", style = MaterialTheme.typography.headlineSmall) }
         if (model.active != null) {
-            item { Row { TextButton("Listeyi Yenile", model::reload) } }
+            item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) { TextButton("Listeyi Yenile", model::reload) } }
         }
-        item { Text("Ebeveyn ve İçerik Ayarları", style = MaterialTheme.typography.titleMedium) }
+        item { CText("Ebeveyn ve İçerik Ayarları", style = MaterialTheme.typography.titleMedium) }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
                 if (model.active != null) {
                     TextButton("Kategori / Kanal Gizle", { withPin { managing = true } })
                 }
@@ -130,10 +144,10 @@ fun SettingsScreen(model: MainViewModel) {
                 })
             }
         }
-        item { Text("LiLiPlayer Cloud", style = MaterialTheme.typography.titleMedium) }
+        item { CText("LiLiPlayer Cloud", style = MaterialTheme.typography.titleMedium) }
         item {
             val connected = cloudState as? CloudState.Connected
-            Text(
+            CText(
                 when {
                     cloudState is CloudState.Connecting -> "Bağlanıyor…"
                     connected == null -> "Bağlı değil. İsteğe bağlıdır; Cloud olmadan da profil ekleyebilirsiniz."
@@ -147,25 +161,25 @@ fun SettingsScreen(model: MainViewModel) {
             )
         }
         (cloudState as? CloudState.Connected)?.let { connected ->
-            item { Text("Cihaz numaranız", style = MaterialTheme.typography.bodySmall, color = LiLiColors.Muted) }
+            item { CText("Cihaz numaranız", style = MaterialTheme.typography.bodySmall, color = LiLiColors.Muted) }
             item {
-                Text(formatNumber(connected.number), style = MaterialTheme.typography.displayMedium,
+                CText(formatNumber(connected.number), style = MaterialTheme.typography.displayMedium,
                     color = LiLiColors.Turquoise)
             }
             item {
-                Text("Telefon veya bilgisayardan ${CloudConfig.PANEL_URL} adresini açın, bu numarayı ve IPTV " +
+                CText("Telefon veya bilgisayardan ${CloudConfig.PANEL_URL} adresini açın, bu numarayı ve IPTV " +
                     "bilgilerinizi girin. Liste birkaç dakika içinde buraya gelir.", color = LiLiColors.Muted)
             }
             if (!model.cloudStable) {
                 item {
-                    Text("Uyarı: Bu cihazda numara kalıcı üretilemedi. Uygulama silinip kurulursa numara değişir.",
+                    CText("Uyarı: Bu cihazda numara kalıcı üretilemedi. Uygulama silinip kurulursa numara değişir.",
                         color = LiLiColors.Turquoise)
                 }
             }
         }
-        if (cloudNotice.isNotEmpty()) item { Text(cloudNotice, color = LiLiColors.Turquoise) }
+        if (cloudNotice.isNotEmpty()) item { CText(cloudNotice, color = LiLiColors.Turquoise) }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
                 if (cloudState is CloudState.Connected) {
                     TextButton("Şimdi Eşitle", model.cloud::syncNow, Modifier.focusRequester(cloudFocus))
                     TextButton("Bağlantıyı Kes", {
@@ -177,9 +191,9 @@ fun SettingsScreen(model: MainViewModel) {
                 }
             }
         }
-        item { Text("Uygulama Güncellemesi", style = MaterialTheme.typography.titleMedium) }
+        item { CText("Uygulama Güncellemesi", style = MaterialTheme.typography.titleMedium) }
         item {
-            Text(
+            CText(
                 when (val u = updateState) {
                     UpdateState.Idle -> "Sürüm ${BuildConfigInfo.versionName(context)}"
                     UpdateState.Checking -> "Denetleniyor…"
@@ -196,7 +210,7 @@ fun SettingsScreen(model: MainViewModel) {
             )
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
                 val busy = updateState is UpdateState.Checking || updateState is UpdateState.Downloading
                 if (!busy) TextButton("Güncellemeleri Denetle", model.updater::check)
                 if (updateState is UpdateState.Available || (updateState as? UpdateState.Installing)?.needsPermission == true) {
@@ -204,9 +218,9 @@ fun SettingsScreen(model: MainViewModel) {
                 }
             }
         }
-        item { Text("Profiller", style = MaterialTheme.typography.titleMedium) }
+        item { CText("Profiller", style = MaterialTheme.typography.titleMedium) }
         items(model.profiles, key = { it.id }) { profile ->
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
                 val isActive = profile.id == model.active?.id
                 TextButton(
                     (if (isActive) "✓ " else "") + (if (profile.cloudId.isNotEmpty()) "[Cloud] " else "") +
@@ -231,7 +245,7 @@ fun SettingsScreen(model: MainViewModel) {
             }
         }
         item {
-            Text(
+            CText(
                 when {
                     model.loading -> "İçerik yükleniyor…"
                     model.error != null -> model.error.orEmpty()
@@ -251,11 +265,11 @@ fun SettingsScreen(model: MainViewModel) {
             }
         }
         item {
-            Text("LiLiPlayer  •  Developer: Ali Kemal Demir", style = MaterialTheme.typography.bodySmall,
+            CText("LiLiPlayer  •  Developer: Ali Kemal Demir", style = MaterialTheme.typography.bodySmall,
                 color = LiLiColors.Turquoise)
         }
         item {
-            Text("Yalnızca erişim hakkınız olan yayınları ekleyin. LiLiPlayer içerik sağlamaz.",
+            CText("Yalnızca erişim hakkınız olan yayınları ekleyin. LiLiPlayer içerik sağlamaz.",
                 style = MaterialTheme.typography.bodySmall, color = LiLiColors.Muted)
         }
     }

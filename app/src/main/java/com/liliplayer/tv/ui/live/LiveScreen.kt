@@ -71,7 +71,7 @@ fun LiveScreen(model: MainViewModel) {
                 (query.isEmpty() || it.title.contains(query, ignoreCase = true))
         }
     }
-    var panelOpen by rememberSaveable { mutableStateOf(true) }
+    var panelOpen by rememberSaveable(model.railEntry) { mutableStateOf(true) }
     var focusList by remember { mutableStateOf(false) }
     val selectedFocus = remember { FocusRequester() }
     val firstChannelFocus = remember { FocusRequester() }

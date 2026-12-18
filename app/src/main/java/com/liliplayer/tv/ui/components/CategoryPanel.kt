@@ -70,11 +70,13 @@ fun CategoryPanel(
         val listState = remember { LazyListState((selectedIndex - 1).coerceAtLeast(0)) }
         // Odak panelin içindeyken sonra dışarı (sağdaki içeriğe) geçerse panel yine küçülür.
         var hadFocus by remember { mutableStateOf(false) }
+        // Menüden girişte odak birkaç kare içinde oynayabilir; ilk 0,7 sn'de kapatma.
+        val openedAt = remember { System.currentTimeMillis() }
         val windowInfo = LocalWindowInfo.current
         LazyColumn(
             Modifier.width(width).fillMaxHeight().onFocusChanged {
                 if (it.hasFocus) hadFocus = true
-                else if (hadFocus && windowInfo.isWindowFocused) {
+                else if (hadFocus && windowInfo.isWindowFocused && System.currentTimeMillis() - openedAt > 700) {
                     hadFocus = false
                     onOpenChange(false)
                 }

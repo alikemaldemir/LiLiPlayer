@@ -55,6 +55,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Detaydan veya oynatıcıdan dönünce odaklanacak öğe. */
     var lastOpened: String? = null
+    /** Sol menüden her bölüm seçişte artar (kategori panelini yeniden açmak için). */
+    var railEntry by mutableStateOf(0)
     val selectedCategory = mutableStateMapOf<String, String>()
 
     val cloud get() = app.cloud

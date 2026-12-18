@@ -1,5 +1,9 @@
 package com.liliplayer.tv.ui.navigation
 
+import com.liliplayer.tv.ui.components.FocusableSurface
+import androidx.tv.material3.Text
+import androidx.tv.material3.MaterialTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import android.app.Activity
 import android.view.KeyEvent
 import androidx.compose.ui.platform.LocalContext
@@ -63,7 +67,7 @@ fun AppShell(model: MainViewModel = viewModel()) {
     // Açılışta sessiz güncelleme denetimi; yeni sürüm varsa (her sürüm için bir kez) sorulur.
     val updateState by model.updater.state.collectAsState()
     var promptedVersion by rememberSaveable { mutableStateOf(0L) }
-    LaunchedEffect(Unit) { model.updater.checkIfDue() }
+    LaunchedEffect(Unit) { model.updater.checkAtStartup() }
     val available = updateState as? UpdateState.Available
     LaunchedEffect(available?.info?.versionCode) {
         val info = available?.info ?: return@LaunchedEffect
@@ -139,6 +143,24 @@ fun AppShell(model: MainViewModel = viewModel()) {
                 }
             }
         }
+        // Yeni sürüm varsa (veya iniyorsa) sağ üstte her ekranda görünen düğme.
+        val updating = updateState as? UpdateState.Downloading
+        if (available != null || updating != null) {
+            FocusableSurface(
+                onClick = { if (available != null) model.updater.downloadAndInstall() },
+                modifier = Modifier.align(Alignment.TopEnd).padding(top = LiLiDimens.SafeVertical, end = 24.dp),
+                shape = RoundedCornerShape(24.dp),
+                containerColor = LiLiColors.Purple,
+                focusedScale = 1.05f,
+            ) {
+                Text(
+                    if (available != null) "Güncelleme mevcut: ${available.info.versionName}  •  Güncelle"
+                    else "İndiriliyor… %${updating?.percent ?: 0}",
+                    Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
+                    style = MaterialTheme.typography.labelLarge, maxLines = 1,
+                )
+            }
+        }
         NavigationRail(
             selected = section,
             expanded = railFocused,
@@ -149,6 +171,7 @@ fun AppShell(model: MainViewModel = viewModel()) {
                 model.lastOpened = null
                 model.clearSearch()
                 section = it
+                model.railEntry++
                 focusContentTick++
             },
             onFocusChange = { railFocused = it },

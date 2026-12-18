@@ -143,8 +143,8 @@ private fun HeroBanner(
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = LiLiDimens.SafeVertical, end = LiLiDimens.SafeHorizontal)
+                    .align(Alignment.BottomEnd)
+                    .padding(bottom = 16.dp, end = LiLiDimens.SafeHorizontal)
                     .width(170.dp)
                     .height(255.dp)
                     .shadow(18.dp, RoundedCornerShape(14.dp))

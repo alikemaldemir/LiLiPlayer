@@ -48,6 +48,9 @@ class AppUpdater(
     private val dir get() = File(context.cacheDir, "updates")
 
     /** Açılışta: son denetimden yeterince zaman geçtiyse sessizce denetler. */
+    /** Uygulama her açıldığında denetler (tek küçük istek); yeni sürüm varsa üstte "Güncelle" düğmesi çıkar. */
+    fun checkAtStartup() = check()
+
     fun checkIfDue() {
         val last = prefs.getLong("lastCheck", 0)
         if (System.currentTimeMillis() - last < UpdateConfig.CHECK_INTERVAL_MS) return
