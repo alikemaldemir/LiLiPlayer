@@ -75,16 +75,16 @@ class PlayerLogicTest {
     }
 
     @Test
-    fun nextEpisodePromptOnlyInLast45SecondsOfEpisodes() {
+    fun nextEpisodePromptOnlyInLast90SecondsOfEpisodes() {
         val minute = 60_000L
         val len = 40 * minute
-        assertTrue(showNextEpisodePrompt(true, true, len - 45_000, len))
+        assertTrue(showNextEpisodePrompt(true, true, len - 90_000, len))
         assertTrue(showNextEpisodePrompt(true, true, len - 1, len))
-        assertTrue(!showNextEpisodePrompt(true, true, len - 45_001, len))
+        assertTrue(!showNextEpisodePrompt(true, true, len - 90_001, len))
         assertTrue(!showNextEpisodePrompt(true, true, len, len))          // bitti: uyarı yok
         assertTrue(!showNextEpisodePrompt(true, false, len - 5_000, len)) // sonraki bölüm yok
         assertTrue(!showNextEpisodePrompt(false, true, len - 5_000, len)) // film/kanal
         assertTrue(!showNextEpisodePrompt(true, true, 0, 0))              // süre bilinmiyor
-        assertTrue(!showNextEpisodePrompt(true, true, 30_000, 45_000))    // 1 dakikadan kısa video
+        assertTrue(!showNextEpisodePrompt(true, true, 30_000, 45_000))    // 3 dakikadan kısa video
     }
 }

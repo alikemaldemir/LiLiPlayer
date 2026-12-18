@@ -1,5 +1,6 @@
 package com.liliplayer.tv.player
 
+import androidx.media3.ui.AspectRatioFrameLayout
 import android.app.UiModeManager
 import android.content.res.Configuration
 import android.os.Build
@@ -100,6 +101,16 @@ class PlayerActivity : ComponentActivity() {
                 interact()
             },
             openPanel = { state.panel = it },
+            skip = ::skipBy,
+            setVolume = { v -> state.volume = v.coerceIn(0f, 1f); player?.volume = state.volume; interact() },
+            cycleResize = {
+                state.resizeMode = when (state.resizeMode) {
+                    AspectRatioFrameLayout.RESIZE_MODE_FIT -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                    AspectRatioFrameLayout.RESIZE_MODE_ZOOM -> AspectRatioFrameLayout.RESIZE_MODE_FILL
+                    else -> AspectRatioFrameLayout.RESIZE_MODE_FIT
+                }
+                interact()
+            },
         )
     }
 
@@ -167,6 +178,7 @@ class PlayerActivity : ComponentActivity() {
             .build()
         exo.setMediaItems(request.items.map { toExo(it) }, index, if (isLive) C.TIME_UNSET else position)
         exo.addListener(listener)
+        exo.volume = state.volume
         exo.playWhenReady = isLive || resumePlaying
         exo.prepare()
         player = exo
@@ -342,6 +354,19 @@ class PlayerActivity : ComponentActivity() {
         state.seekLabel = SeekAccumulator.label(total) + "  →  " + formatTime(seek.target(duration))
         interact()
         handler.postDelayed(applySeek, SEEK_WINDOW_MS)
+    }
+
+    /** Düğmelerle sabit adımlı sarma (örn. ±10 sn). */
+    private fun skipBy(seconds: Int) {
+        val p = player ?: return
+        if (isLive) return
+        val duration = p.duration.takeIf { it != C.TIME_UNSET } ?: 0L
+        handler.removeCallbacks(applySeek)
+        seek.reset()
+        val raw = p.currentPosition + seconds * 1000L
+        p.seekTo(if (duration > 0) raw.coerceIn(0L, duration) else raw.coerceAtLeast(0L))
+        state.position = p.currentPosition
+        interact()
     }
 
     private fun seekToFraction(fraction: Float) {

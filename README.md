@@ -71,3 +71,6 @@ Sonraki bölüm uyarısı son 45 sn; çubukta basılı tutma/sürükleme ile sar
 
 ## 0.8.2
 Açılışta üstte "Güncelle" düğmesi; arama kutusu sayfada ve anlık sonuç; ayarlar ortada; menüden girince kategori paneli açık kalır; ana sayfa afişi hizalandı.
+
+## 0.8.3
+Yeni oynatıcı alt paneli (daire düğmeler, ses çubuğu, hız/bilgi/ekran boyutu). Sonraki bölüm uyarısı son 1,5 dakika.

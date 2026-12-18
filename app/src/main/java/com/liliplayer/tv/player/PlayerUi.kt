@@ -2,6 +2,12 @@
 
 package com.liliplayer.tv.player
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -78,7 +84,7 @@ import com.liliplayer.tv.ui.components.TextButton
 import com.liliplayer.tv.ui.theme.LiLiColors
 import kotlin.math.abs
 
-enum class Panel { AUDIO_LANGUAGE, AUDIO_TRACKS, SUBTITLES, SETTINGS }
+enum class Panel { AUDIO_LANGUAGE, AUDIO_TRACKS, SUBTITLES, SETTINGS, INFO }
 
 @Stable
 class PlayerUiState {
@@ -94,6 +100,8 @@ class PlayerUiState {
     var seekLabel by mutableStateOf<String?>(null)
     var error by mutableStateOf<String?>(null)
     var speed by mutableFloatStateOf(1f)
+    var volume by mutableFloatStateOf(1f)
+    var resizeMode by mutableIntStateOf(AspectRatioFrameLayout.RESIZE_MODE_FIT)
 
     /** Her kumanda tuşu ve dokunuşta artar; kontrol panelinin otomatik gizlenme süresini yeniler. */
     var interaction by mutableIntStateOf(0)
@@ -109,9 +117,10 @@ class PlayerActions(
     val interact: () -> Unit,
     val toggleControls: () -> Unit,
     val openPanel: (Panel?) -> Unit,
+    val skip: (Int) -> Unit,
+    val setVolume: (Float) -> Unit,
+    val cycleResize: () -> Unit,
 )
-
-private class MenuEntry(val label: String, val glyph: Glyph? = null, val onClick: () -> Unit)
 
 private class PanelOption(val label: String, val selected: Boolean, val onClick: () -> Unit)
 
@@ -167,7 +176,10 @@ fun PlayerScreen(state: PlayerUiState, request: PlayRequest, isTv: Boolean, acti
                     }
                 }
             },
-            update = { it.player = state.player },
+            update = {
+                it.player = state.player
+                it.resizeMode = state.resizeMode
+            },
             modifier = Modifier.fillMaxSize(),
         )
         // Telefon: dokununca kontroller açılır/kapanır, çift dokunuşla sol/sağ yarıdan sarılır.
@@ -235,7 +247,7 @@ fun PlayerScreen(state: PlayerUiState, request: PlayRequest, isTv: Boolean, acti
             exit = fadeOut() + slideOutVertically(targetOffsetY = { it / 2 }),
             modifier = Modifier.align(Alignment.BottomCenter),
         ) {
-            Controls(state, request, live, edge, actions)
+            Controls(state, request, live, compact, edge, actions)
         }
 
         val hasNextEpisode = item.type == MediaType.EPISODE && state.index < request.items.size - 1
@@ -264,6 +276,11 @@ fun PlayerScreen(state: PlayerUiState, request: PlayRequest, isTv: Boolean, acti
                     title = "Altyazı Dili"
                     options = TrackOptions.subtitles(state.tracks, state.textDisabled).map { o -> PanelOption(o.label, o.selected) { actions.pick(o) } }
                 }
+                Panel.INFO -> {
+                    title = "Bilgi"
+                    options = (infoLines(item, request.categories) + listOfNotNull(item.description.takeIf { it.isNotBlank() }))
+                        .map { line -> PanelOption(line, false) { } }
+                }
                 Panel.SETTINGS -> {
                     title = "Oynatma Ayarları"
                     options = if (live) emptyList() else speeds.map { s ->
@@ -277,7 +294,7 @@ fun PlayerScreen(state: PlayerUiState, request: PlayRequest, isTv: Boolean, acti
 }
 
 @Composable
-private fun Controls(state: PlayerUiState, request: PlayRequest, live: Boolean, edge: Dp, actions: PlayerActions) {
+private fun Controls(state: PlayerUiState, request: PlayRequest, live: Boolean, compact: Boolean, edge: Dp, actions: PlayerActions) {
     val playFocus = remember { FocusRequester() }
     val barFocus = remember { FocusRequester() }
     // Çubukta basılı tutarak veya sürükleyerek seçilen konum (0..1); bırakılınca uygulanır.
@@ -287,17 +304,41 @@ private fun Controls(state: PlayerUiState, request: PlayRequest, live: Boolean, 
     val item = request.items[state.index]
     val hasNext = (item.type == MediaType.EPISODE && state.index < request.items.size - 1) ||
         (item.type == MediaType.CHANNEL && request.items.size > 1)
-    val entries = buildList {
-        add(MenuEntry(if (state.playWhenReady) "Duraklat" else "Oynat",
-            if (state.playWhenReady) Glyph.PAUSE else Glyph.PLAY) { actions.togglePlay() })
-        if (!live) {
-            add(MenuEntry("Geri Sar", Glyph.REWIND) { actions.seek(-1) })
-            add(MenuEntry("İleri Sar", Glyph.FORWARD) { actions.seek(1) })
+    val shownPosition = scrub?.let { (it * state.duration).toLong() } ?: state.position
+
+    @Composable
+    fun Left() {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            GlyphButton(if (state.playWhenReady) Glyph.PAUSE else Glyph.PLAY,
+                if (state.playWhenReady) "Duraklat" else "Oynat", { actions.togglePlay() }, Modifier.focusRequester(playFocus))
+            if (!live) {
+                GlyphButton(Glyph.REWIND, "10 saniye geri", { actions.skip(-10) })
+                GlyphButton(Glyph.FORWARD, "10 saniye ileri", { actions.skip(10) })
+            }
+            if (hasNext) GlyphButton(Glyph.NEXT, if (live) "Sonraki Kanal" else "Sonraki Bölüm", { actions.step(1) })
+            if (!compact) {
+                GlyphButton(Glyph.VOLUME, "Ses", { actions.setVolume(if (state.volume > 0f) 0f else 1f) })
+                VolumeSlider(state.volume, actions)
+            }
+            if (live) {
+                Text("CANLI", color = LiLiColors.Turquoise, style = MaterialTheme.typography.labelLarge)
+            } else {
+                Text(formatTime(shownPosition) + " / " + formatTime(state.duration), style = MaterialTheme.typography.bodyLarge)
+            }
         }
-        add(MenuEntry("Ses Dili") { actions.openPanel(Panel.AUDIO_LANGUAGE) })
-        add(MenuEntry("Altyazı Dili") { actions.openPanel(Panel.SUBTITLES) })
-        if (hasNext) add(MenuEntry(if (live) "Sonraki Kanal" else "Sonraki Bölüm") { actions.step(1) })
     }
+
+    @Composable
+    fun Right() {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            GlyphButton(Glyph.SUBTITLES, "Altyazı Dili", { actions.openPanel(Panel.SUBTITLES) })
+            GlyphButton(Glyph.AUDIO, "Ses Dili", { actions.openPanel(Panel.AUDIO_LANGUAGE) })
+            if (!live) GlyphButton(Glyph.SPEED, "Oynatma Hızı", { actions.openPanel(Panel.SETTINGS) })
+            GlyphButton(Glyph.INFO, "Bilgi", { actions.openPanel(Panel.INFO) })
+            GlyphButton(Glyph.FIT, "Görüntü Boyutu", { actions.cycleResize() })
+        }
+    }
+
     Column(
         Modifier
             .fillMaxWidth()
@@ -307,27 +348,15 @@ private fun Controls(state: PlayerUiState, request: PlayRequest, live: Boolean, 
             .padding(start = edge, end = edge, top = 24.dp, bottom = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            val shownPosition = scrub?.let { (it * state.duration).toLong() } ?: state.position
-            Text(formatTime(shownPosition), style = MaterialTheme.typography.bodyLarge)
-            if (live) {
-                Text("CANLI", color = LiLiColors.Turquoise, style = MaterialTheme.typography.labelLarge)
-            } else {
-                ProgressBar(state, actions, barFocus, scrub) { scrub = it }
-                Text(formatTime(state.duration), style = MaterialTheme.typography.bodyLarge)
-            }
-        }
-        LazyRow(
-            modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
-        ) {
-            items(entries.size) { i ->
-                val entry = entries[i]
-                val modifier = if (i == 0) Modifier.focusRequester(playFocus) else Modifier
-                val glyph = entry.glyph
-                if (glyph != null) GlyphButton(glyph, entry.label, entry.onClick, modifier)
-                else TextButton(entry.label, entry.onClick, modifier)
+        if (!live) ProgressBar(state, actions, barFocus, scrub) { scrub = it }
+        if (compact) {
+            Left()
+            Right()
+        } else {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween) {
+                Left()
+                Right()
             }
         }
     }
@@ -338,7 +367,7 @@ private fun Controls(state: PlayerUiState, request: PlayRequest, live: Boolean, 
  * OK duraklatır/oynatır. Dokunmayla istenen noktaya gidilir.
  */
 @Composable
-private fun RowScope.ProgressBar(
+private fun ProgressBar(
     state: PlayerUiState, actions: PlayerActions, focus: FocusRequester,
     scrub: Float?, onScrub: (Float?) -> Unit,
 ) {
@@ -350,8 +379,8 @@ private fun RowScope.ProgressBar(
     val thickness = if (focused) 10.dp else 6.dp
     Box(
         Modifier
-            .weight(1f)
-            .height(36.dp)
+            .fillMaxWidth()
+            .height(30.dp)
             .focusRequester(focus)
             .onFocusChanged { focused = it.isFocused }
             .onPreviewKeyEvent { event ->
@@ -418,34 +447,86 @@ private fun RowScope.ProgressBar(
     }
 }
 
-enum class Glyph { PLAY, PAUSE, REWIND, FORWARD }
+enum class Glyph { PLAY, PAUSE, REWIND, FORWARD, NEXT, VOLUME, SUBTITLES, AUDIO, SPEED, INFO, FIT }
 
 /** Yazı yerine sembol: ek kütüphane gerekmesin diye çizilir. */
 @Composable
 private fun GlyphIcon(glyph: Glyph, modifier: Modifier = Modifier) {
     val color = LiLiColors.Text
-    Canvas(modifier.size(26.dp)) {
-        val w = size.width
-        val h = size.height
-        fun triangle(x0: Float, x1: Float, pointsRight: Boolean) {
-            val path = Path().apply {
-                if (pointsRight) {
-                    moveTo(x0 * w, 0.1f * h); lineTo(x1 * w, 0.5f * h); lineTo(x0 * w, 0.9f * h)
-                } else {
-                    moveTo(x1 * w, 0.1f * h); lineTo(x0 * w, 0.5f * h); lineTo(x1 * w, 0.9f * h)
+    Box(modifier.size(28.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            val stroke = Stroke(width = 0.09f * w, cap = StrokeCap.Round)
+            fun poly(vararg pts: Pair<Float, Float>) {
+                val path = Path().apply {
+                    moveTo(pts[0].first * w, pts[0].second * h)
+                    for (i in 1 until pts.size) lineTo(pts[i].first * w, pts[i].second * h)
+                    close()
                 }
-                close()
+                drawPath(path, color)
             }
-            drawPath(path, color)
+            when (glyph) {
+                Glyph.PLAY -> poly(0.25f to 0.1f, 0.88f to 0.5f, 0.25f to 0.9f)
+                Glyph.PAUSE -> {
+                    drawRect(color, Offset(0.2f * w, 0.12f * h), Size(0.2f * w, 0.76f * h))
+                    drawRect(color, Offset(0.6f * w, 0.12f * h), Size(0.2f * w, 0.76f * h))
+                }
+                Glyph.NEXT -> {
+                    poly(0.12f to 0.15f, 0.72f to 0.5f, 0.12f to 0.85f)
+                    drawRect(color, Offset(0.76f * w, 0.15f * h), Size(0.12f * w, 0.7f * h))
+                }
+                Glyph.REWIND, Glyph.FORWARD -> {
+                    // Dairesel ok: üstten başlar, neredeyse tam tur döner; ok ucu üstte, dönüş yönünü gösterir.
+                    val back = glyph == Glyph.REWIND
+                    val r = 0.36f * w
+                    drawArc(color, startAngle = -90f, sweepAngle = if (back) 290f else -290f, useCenter = false,
+                        topLeft = Offset(0.5f * w - r, 0.54f * h - r), size = Size(2 * r, 2 * r), style = stroke)
+                    val top = 0.54f * h - r
+                    val dir = if (back) -1f else 1f
+                    poly(0.5f to (top / h - 0.13f), (0.5f + dir * 0.2f) to top / h, 0.5f to (top / h + 0.13f))
+                }
+                Glyph.VOLUME -> {
+                    poly(0.08f to 0.38f, 0.28f to 0.38f, 0.5f to 0.18f, 0.5f to 0.82f, 0.28f to 0.62f, 0.08f to 0.62f)
+                    drawArc(color, -50f, 100f, false, Offset(0.3f * w, 0.28f * h), Size(0.44f * w, 0.44f * h), style = stroke)
+                    drawArc(color, -55f, 110f, false, Offset(0.2f * w, 0.14f * h), Size(0.68f * w, 0.72f * h), style = stroke)
+                }
+                Glyph.SUBTITLES -> {
+                    drawRoundRect(color, Offset(0.06f * w, 0.18f * h), Size(0.88f * w, 0.64f * h),
+                        CornerRadius(0.1f * w), style = stroke)
+                    drawRect(color, Offset(0.2f * w, 0.5f * h), Size(0.24f * w, 0.07f * h))
+                    drawRect(color, Offset(0.5f * w, 0.5f * h), Size(0.3f * w, 0.07f * h))
+                    drawRect(color, Offset(0.2f * w, 0.64f * h), Size(0.4f * w, 0.07f * h))
+                }
+                Glyph.AUDIO -> {
+                    drawOval(color, Offset(0.14f * w, 0.62f * h), Size(0.36f * w, 0.28f * h))
+                    drawRect(color, Offset(0.44f * w, 0.1f * h), Size(0.09f * w, 0.62f * h))
+                    poly(0.5f to 0.1f, 0.88f to 0.3f, 0.88f to 0.5f, 0.5f to 0.32f)
+                }
+                Glyph.SPEED -> {
+                    drawArc(color, 150f, 240f, false, Offset(0.08f * w, 0.14f * h), Size(0.84f * w, 0.84f * h), style = stroke)
+                    drawLine(color, Offset(0.5f * w, 0.56f * h), Offset(0.76f * w, 0.3f * h), strokeWidth = 0.1f * w, cap = StrokeCap.Round)
+                    drawCircle(color, 0.07f * w, Offset(0.5f * w, 0.56f * h))
+                }
+                Glyph.INFO -> {
+                    drawCircle(color, 0.46f * w, Offset(0.5f * w, 0.5f * h))
+                    drawCircle(Color.Black, 0.06f * w, Offset(0.5f * w, 0.28f * h))
+                    drawRect(Color.Black, Offset(0.44f * w, 0.42f * h), Size(0.12f * w, 0.36f * h))
+                }
+                Glyph.FIT -> {
+                    // Dört köşe: tam ekran simgesi.
+                    val c = 0.28f
+                    fun corner(x: Float, y: Float, dx: Float, dy: Float) {
+                        drawLine(color, Offset(x * w, y * h), Offset((x + dx * c) * w, y * h), 0.09f * w, StrokeCap.Round)
+                        drawLine(color, Offset(x * w, y * h), Offset(x * w, (y + dy * c) * h), 0.09f * w, StrokeCap.Round)
+                    }
+                    corner(0.1f, 0.14f, 1f, 1f); corner(0.9f, 0.14f, -1f, 1f)
+                    corner(0.1f, 0.86f, 1f, -1f); corner(0.9f, 0.86f, -1f, -1f)
+                }
+            }
         }
-        when (glyph) {
-            Glyph.PLAY -> triangle(0.2f, 0.85f, true)
-            Glyph.PAUSE -> {
-                drawRect(color, Offset(0.2f * w, 0.1f * h), Size(0.2f * w, 0.8f * h))
-                drawRect(color, Offset(0.6f * w, 0.1f * h), Size(0.2f * w, 0.8f * h))
-            }
-            Glyph.FORWARD -> { triangle(0.02f, 0.5f, true); triangle(0.5f, 0.98f, true) }
-            Glyph.REWIND -> { triangle(0.02f, 0.5f, false); triangle(0.5f, 0.98f, false) }
+        if (glyph == Glyph.REWIND || glyph == Glyph.FORWARD) {
+            Text("10", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = color, modifier = Modifier.padding(top = 3.dp))
         }
     }
 }
@@ -455,14 +536,57 @@ private fun GlyphButton(glyph: Glyph, description: String, onClick: () -> Unit, 
     FocusableSurface(
         onClick = onClick,
         modifier = modifier.semantics { contentDescription = description },
-        shape = RoundedCornerShape(24.dp),
-        focusedScale = 1.05f,
+        shape = CircleShape,
+        containerColor = Color.Transparent,
+        focusedScale = 1.1f,
     ) {
-        GlyphIcon(glyph, Modifier.padding(horizontal = 26.dp, vertical = 11.dp))
+        GlyphIcon(glyph, Modifier.padding(11.dp))
     }
 }
 
-/** Dizide son 45 saniyede sağ altta çıkan "Sonraki Bölüme Geç" uyarısı. */
+/** Ses seviyesi çubuğu (uygulama içi). Odaktayken sol/sağ %5 değiştirir. */
+@Composable
+private fun VolumeSlider(volume: Float, actions: PlayerActions) {
+    var focused by remember { mutableStateOf(false) }
+    Box(
+        Modifier
+            .width(130.dp)
+            .height(30.dp)
+            .onFocusChanged { focused = it.isFocused }
+            .onPreviewKeyEvent { event ->
+                val native = event.nativeKeyEvent
+                val code = native.keyCode
+                if (code != android.view.KeyEvent.KEYCODE_DPAD_LEFT && code != android.view.KeyEvent.KEYCODE_DPAD_RIGHT) {
+                    false
+                } else {
+                    if (native.action == android.view.KeyEvent.ACTION_DOWN) {
+                        val delta = if (code == android.view.KeyEvent.KEYCODE_DPAD_LEFT) -0.05f else 0.05f
+                        actions.setVolume((volume + delta).coerceIn(0f, 1f))
+                    }
+                    true
+                }
+            }
+            .focusable()
+            .pointerInput(Unit) {
+                detectTapGestures { offset -> actions.setVolume((offset.x / size.width).coerceIn(0f, 1f)) }
+            }
+            .pointerInput(Unit) {
+                detectHorizontalDragGestures { change, _ ->
+                    actions.setVolume((change.position.x / size.width).coerceIn(0f, 1f))
+                }
+            },
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        val track = if (focused) 6.dp else 4.dp
+        Box(Modifier.fillMaxWidth().height(track).clip(RoundedCornerShape(3.dp)).background(Color.White.copy(alpha = 0.3f)))
+        Box(Modifier.fillMaxWidth(volume).height(track).clip(RoundedCornerShape(3.dp)).background(Color.White))
+        Canvas(Modifier.fillMaxWidth().height(22.dp)) {
+            drawCircle(Color.White, radius = (if (focused) 9.dp else 7.dp).toPx(), center = Offset(size.width * volume, size.height / 2))
+        }
+    }
+}
+
+/** Dizide son 1,5 dakikada sağ altta çıkan "Sonraki Bölüme Geç" uyarısı. */
 @Composable
 private fun NextEpisodePrompt(isTv: Boolean, edge: Dp, onClick: () -> Unit, modifier: Modifier = Modifier) {
     FocusableSurface(
