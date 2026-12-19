@@ -1,5 +1,7 @@
 package com.liliplayer.tv.player
 
+import com.liliplayer.tv.ui.i18n.I18n
+
 import androidx.media3.ui.AspectRatioFrameLayout
 import android.app.UiModeManager
 import android.content.res.Configuration
@@ -295,7 +297,7 @@ class PlayerActivity : ComponentActivity() {
                     resetTracksOnce = false
                     current.trackSelectionParameters =
                         current.trackSelectionParameters.buildUpon().clearOverrides().build()
-                    Toast.makeText(this@PlayerActivity, "Bu parça desteklenmiyor, varsayılana dönüldü", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@PlayerActivity, I18n.tr("Bu parça desteklenmiyor, varsayılana dönüldü"), Toast.LENGTH_LONG).show()
                     current.prepare()
                 }
                 // Uzantısız HLS adresleri için bir kez HLS olarak dene.
@@ -308,7 +310,7 @@ class PlayerActivity : ComponentActivity() {
                 }
                 retries < 5 -> {
                     retries++
-                    Toast.makeText(this@PlayerActivity, "Yeniden bağlanılıyor ($retries/5)", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@PlayerActivity, I18n.tr("Yeniden bağlanılıyor ($retries/5)"), Toast.LENGTH_SHORT).show()
                     handler.removeCallbacks(retry)
                     handler.postDelayed(retry, retries * 2_000L)
                 }
@@ -405,7 +407,7 @@ class PlayerActivity : ComponentActivity() {
             // prepare() çağrılmaz: video yeniden yüklenmez, konum korunur.
             p.trackSelectionParameters = builder.build()
         } catch (e: Exception) {
-            Toast.makeText(this, "Bu parça desteklenmiyor", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, I18n.tr("Bu parça desteklenmiyor"), Toast.LENGTH_SHORT).show()
         }
         state.panel = null
     }

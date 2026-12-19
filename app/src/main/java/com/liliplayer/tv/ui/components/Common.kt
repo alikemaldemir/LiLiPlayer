@@ -1,5 +1,7 @@
 package com.liliplayer.tv.ui.components
 
+import com.liliplayer.tv.ui.i18n.I18n
+
 import android.app.AlertDialog
 import android.content.Context
 import android.text.InputType
@@ -19,7 +21,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
+import com.liliplayer.tv.ui.i18n.Text
 import com.liliplayer.tv.ui.theme.LiLiColors
 
 @Composable
@@ -87,10 +89,10 @@ fun showInput(context: Context, title: String, initial: String, secret: Boolean 
         })
     }
     val dialog = AlertDialog.Builder(context, android.R.style.Theme_Material_Dialog_Alert)
-        .setTitle(title)
+        .setTitle(I18n.tr(title))
         .setView(input)
-        .setPositiveButton("Tamam") { _, _ -> onDone(input.text.toString().trim()) }
-        .setNegativeButton("Vazgeç") { _, _ -> onChange?.invoke(initial) }
+        .setPositiveButton(I18n.tr("Tamam")) { _, _ -> onDone(input.text.toString().trim()) }
+        .setNegativeButton(I18n.tr("Vazgeç")) { _, _ -> onChange?.invoke(initial) }
         .create()
     dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
     if (onChange != null) {
@@ -104,15 +106,15 @@ fun showInput(context: Context, title: String, initial: String, secret: Boolean 
 
 fun showConfirm(context: Context, title: String, confirm: String, onConfirm: () -> Unit) {
     AlertDialog.Builder(context, android.R.style.Theme_Material_Dialog_Alert)
-        .setTitle(title)
-        .setPositiveButton(confirm) { _, _ -> onConfirm() }
-        .setNegativeButton("Vazgeç", null)
+        .setTitle(I18n.tr(title))
+        .setPositiveButton(I18n.tr(confirm)) { _, _ -> onConfirm() }
+        .setNegativeButton(I18n.tr("Vazgeç"), null)
         .show()
 }
 
 fun showChoices(context: Context, title: String, choices: List<Pair<String, () -> Unit>>) {
     AlertDialog.Builder(context, android.R.style.Theme_Material_Dialog_Alert)
-        .setTitle(title)
-        .setItems(choices.map { it.first }.toTypedArray()) { _, which -> choices[which].second() }
+        .setTitle(I18n.tr(title))
+        .setItems(choices.map { I18n.tr(it.first) }.toTypedArray()) { _, which -> choices[which].second() }
         .show()
 }

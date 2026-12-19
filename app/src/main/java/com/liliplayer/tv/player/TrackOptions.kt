@@ -1,5 +1,7 @@
 package com.liliplayer.tv.player
 
+import com.liliplayer.tv.ui.i18n.I18n
+
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
@@ -37,7 +39,7 @@ object TrackOptions {
             return list.groupBy { it.format.language.orEmpty().ifEmpty { "und" } }.map { (language, same) ->
                 val first = same.first()
                 TrackOption(
-                    C.TRACK_TYPE_AUDIO, languageName(language, "Varsayılan ses"),
+                    C.TRACK_TYPE_AUDIO, languageName(language, "Varsayılan ses", I18n.lang.locale),
                     same.any { it.selected }, first.group, first.index,
                 )
             }
@@ -58,7 +60,7 @@ object TrackOptions {
     }
 
     private fun name(format: Format, n: Int): String {
-        val language = languageName(format.language, "")
+        val language = languageName(format.language, "", I18n.lang.locale)
         val label = format.label.orEmpty()
         return when {
             language.isNotEmpty() && label.isNotEmpty() && !label.equals(language, true) -> "$language ($label)"

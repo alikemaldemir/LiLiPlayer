@@ -1,4 +1,4 @@
-# LiLiPlayer 0.4.0
+﻿# LiLiPlayer 0.4.0
 
 An IPTV player for Android TV and Fire OS devices. Supports Xtream Codes and M3U profiles, Live TV, Movies, TV Series, Favorites, Watch History, Search, and the Media3 player.
 
@@ -51,7 +51,7 @@ APK output path: `app/build/outputs/apk/debug/app-debug.apk`
   - 5 presses: 100 seconds
   - 6 or more presses: 2 minutes
   - Pressing the opposite direction cancels the pending seek.
-  - On-screen feedback displays messages such as "+1 min → 12:34".
+  - On-screen feedback displays messages such as "+1 min â†’ 12:34".
 - When controls are hidden: Left/Right seeks, OK opens the controls, and Up/Down changes channels during Live TV. The Menu button toggles the controls. Dedicated FF/REW remote buttons are also supported.
 - **Bottom control panel:** Play/Pause, Rewind, Fast Forward, Audio Language, Subtitle Language, Disable Subtitles, Audio Tracks, Playback Settings (speed), and Next Episode/Channel.
 - Only tracks available in the video and supported by the device are listed. Track selection does not reload the video.
@@ -160,3 +160,10 @@ APK output path: `app/build/outputs/apk/debug/app-debug.apk`
 - Updated the official download page URL to:
 
   **https://liliplayer.com/yukle**
+## 0.8.9
+Site adresi `https://liliplayer.com/yukle` oldu.
+
+## 0.9.0
+- Ana sayfada "Son Eklenen Filmler/Diziler" ve "PopÃ¼ler Diziler" raflarÄ±nda yetiÅŸkin kategorileri (XXX, Adult, YetiÅŸkin, +18 vb.) gÃ¶sterilmez. Kategoriler listede durur.
+- Ayarlar ekranÄ±nÄ±n en Ã¼stÃ¼nde dil seÃ§imi: TÃ¼rkÃ§e / English. SeÃ§im hemen uygulanÄ±r ve hatÄ±rlanÄ±r.
+- Site adresi artÄ±k `https://liliplayer.com/upload` (eski `/yukle` yÃ¶nlendirilir).

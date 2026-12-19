@@ -39,10 +39,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
+import com.liliplayer.tv.ui.i18n.Text
 import com.liliplayer.tv.domain.MediaItem
 import com.liliplayer.tv.domain.MediaType
 import com.liliplayer.tv.domain.latestAdded
+import com.liliplayer.tv.domain.withoutAdult
 import com.liliplayer.tv.ui.components.RequestFocus
 import com.liliplayer.tv.ui.main.MainViewModel
 import com.liliplayer.tv.ui.components.FocusableSurface
@@ -66,10 +67,10 @@ fun HomeScreen(model: MainViewModel) {
     val rows = listOf(
         ContentRow("continue", "İzlemeye Devam Et",
             history.filter { it.type != MediaType.CHANNEL && model.resumePosition(it) > 0 }),
-        ContentRow("new", "Son Eklenen Filmler", remember(catalog) { catalog.movies.items.latestAdded(30) }),
-        ContentRow("newSeries", "Son Eklenen Diziler", remember(catalog) { catalog.series.items.latestAdded(30) }),
+        ContentRow("new", "Son Eklenen Filmler", remember(catalog) { catalog.movies.withoutAdult().latestAdded(30) }),
+        ContentRow("newSeries", "Son Eklenen Diziler", remember(catalog) { catalog.series.withoutAdult().latestAdded(30) }),
         ContentRow("series", "Popüler Diziler",
-            remember(catalog) { catalog.series.items.sortedByDescending { it.rating }.take(30) }),
+            remember(catalog) { catalog.series.withoutAdult().sortedByDescending { it.rating }.take(30) }),
         ContentRow("channels", "Son İzlenen Kanallar", history.filter { it.type == MediaType.CHANNEL }.take(30)),
         ContentRow("favorites", "Favorilerim", model.favorites),
     ).filter { it.items.isNotEmpty() }

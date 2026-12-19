@@ -26,7 +26,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
+import com.liliplayer.tv.ui.i18n.Text
 import com.liliplayer.tv.ui.theme.LiLiDimens
 import kotlinx.coroutines.delay
 

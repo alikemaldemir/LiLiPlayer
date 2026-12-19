@@ -1,5 +1,7 @@
 package com.liliplayer.tv.ui.onboarding
 
+import com.liliplayer.tv.ui.i18n.I18n
+
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -22,7 +24,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
+import com.liliplayer.tv.ui.i18n.Text
 import com.liliplayer.tv.cloud.CloudConfig
 import com.liliplayer.tv.cloud.CloudState
 import com.liliplayer.tv.cloud.formatNumber
@@ -98,7 +100,7 @@ private fun openUrl(context: Context, url: String) {
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     } catch (e: ActivityNotFoundException) {
-        Toast.makeText(context, "Bu cihazda tarayıcı yok. Adresi telefonunuzda veya bilgisayarınızda açın.",
+        Toast.makeText(context, I18n.tr("Bu cihazda tarayıcı yok. Adresi telefonunuzda veya bilgisayarınızda açın."),
             Toast.LENGTH_LONG).show()
     }
 }

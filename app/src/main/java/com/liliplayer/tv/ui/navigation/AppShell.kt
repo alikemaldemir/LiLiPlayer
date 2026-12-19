@@ -1,7 +1,9 @@
 package com.liliplayer.tv.ui.navigation
 
+import com.liliplayer.tv.ui.i18n.I18n
+
 import com.liliplayer.tv.ui.components.FocusableSurface
-import androidx.tv.material3.Text
+import com.liliplayer.tv.ui.i18n.Text
 import androidx.tv.material3.MaterialTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import android.app.Activity
@@ -112,7 +114,7 @@ fun AppShell(model: MainViewModel = viewModel()) {
                     activity.finishAffinity()
                 } else {
                     lastHomeBack = now
-                    android.widget.Toast.makeText(activity, "Çıkmak için tekrar Geri'ye basın", android.widget.Toast.LENGTH_SHORT).show()
+                    android.widget.Toast.makeText(activity, I18n.tr("Çıkmak için tekrar Geri'ye basın"), android.widget.Toast.LENGTH_SHORT).show()
                 }
             }
         }

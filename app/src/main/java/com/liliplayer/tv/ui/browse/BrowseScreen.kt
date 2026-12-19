@@ -47,11 +47,12 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
+import com.liliplayer.tv.ui.i18n.Text
 import com.liliplayer.tv.domain.MediaItem
 import com.liliplayer.tv.domain.MediaType
 import com.liliplayer.tv.domain.Shelf
 import com.liliplayer.tv.domain.latestAdded
+import com.liliplayer.tv.domain.withoutAdult
 import com.liliplayer.tv.ui.components.CategoryPanel
 import com.liliplayer.tv.ui.components.Message
 import com.liliplayer.tv.ui.components.PosterCard
@@ -74,7 +75,7 @@ fun BrowseScreen(model: MainViewModel, key: String, shelf: Shelf) {
     val items = remember(shelf, selected, history, favorites) {
         when (selected) {
             "" -> shelf.items
-            NEW -> shelf.items.latestAdded(60)
+            NEW -> shelf.withoutAdult().latestAdded(60)
             RECENT -> {
                 val byId = shelf.items.associateBy { it.id }
                 history.mapNotNull { byId[if (it.type == MediaType.EPISODE) it.remoteId else it.id] }.distinct()

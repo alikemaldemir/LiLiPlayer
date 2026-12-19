@@ -30,11 +30,11 @@ fun formatTime(millis: Long): String {
     return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%d:%02d".format(m, s)
 }
 
-fun languageName(code: String?, fallback: String): String {
+fun languageName(code: String?, fallback: String, locale: Locale = turkish): String {
     if (code.isNullOrBlank() || code == "und" || code == "zxx") return fallback
-    val name = Locale.forLanguageTag(code).getDisplayLanguage(turkish)
+    val name = Locale.forLanguageTag(code).getDisplayLanguage(locale)
     if (name.isBlank() || name.equals(code, ignoreCase = true)) return fallback
-    return name.replaceFirstChar { it.titlecase(turkish) }
+    return name.replaceFirstChar { it.titlecase(locale) }
 }
 
 /** Bölümün sonuna bu kadar kala "Sonraki Bölüme Geç" uyarısı çıkar. */

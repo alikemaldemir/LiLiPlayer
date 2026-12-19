@@ -1,5 +1,7 @@
 package com.liliplayer.tv.ui.navigation
 
+import com.liliplayer.tv.ui.i18n.I18n
+
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
@@ -29,7 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
+import com.liliplayer.tv.ui.i18n.Text
 import com.liliplayer.tv.ui.components.FocusableSurface
 import com.liliplayer.tv.ui.theme.LiLiColors
 import com.liliplayer.tv.ui.theme.LiLiDimens
@@ -99,7 +101,7 @@ fun NavigationRail(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = "Çıkış",
+                Icon(Icons.AutoMirrored.Filled.ExitToApp, contentDescription = I18n.tr("Çıkış"),
                     modifier = Modifier.size(22.dp))
                 if (expanded) Text("Çıkış", style = MaterialTheme.typography.labelLarge, maxLines = 1)
             }

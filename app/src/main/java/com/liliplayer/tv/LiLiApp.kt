@@ -66,6 +66,7 @@ class LiLiApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        com.liliplayer.tv.ui.i18n.I18n.load(this)
         LauncherSwitch.apply(this)
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->

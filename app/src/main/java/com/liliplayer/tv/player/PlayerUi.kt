@@ -76,7 +76,8 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
+import com.liliplayer.tv.ui.i18n.I18n
+import com.liliplayer.tv.ui.i18n.Text
 import com.liliplayer.tv.domain.MediaType
 import com.liliplayer.tv.ui.components.FocusableSurface
 import com.liliplayer.tv.ui.components.RequestFocus
@@ -531,7 +532,7 @@ private fun GlyphIcon(glyph: Glyph, modifier: Modifier = Modifier) {
 private fun GlyphButton(glyph: Glyph, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     FocusableSurface(
         onClick = onClick,
-        modifier = modifier.semantics { contentDescription = description },
+        modifier = modifier.semantics { contentDescription = I18n.tr(description) },
         shape = CircleShape,
         containerColor = Color.Transparent,
         focusedScale = 1.1f,

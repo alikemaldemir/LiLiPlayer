@@ -1,5 +1,8 @@
 package com.liliplayer.tv.ui.settings
 
+import com.liliplayer.tv.ui.i18n.I18n
+import com.liliplayer.tv.ui.i18n.Lang
+
 import androidx.compose.foundation.layout.fillMaxWidth
 import android.content.Context
 import android.widget.Toast
@@ -35,7 +38,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.Text
+import com.liliplayer.tv.ui.i18n.Text
 import com.liliplayer.tv.cloud.CloudConfig
 import com.liliplayer.tv.update.BuildConfigInfo
 import com.liliplayer.tv.update.UpdateState
@@ -95,7 +98,7 @@ fun SettingsScreen(model: MainViewModel) {
         if (model.pin.isEmpty()) action()
         else showInput(context, "Ebeveyn PIN'i", "", number = true) {
             if (it == model.pin) action()
-            else Toast.makeText(context, "PIN yanlış", Toast.LENGTH_SHORT).show()
+            else Toast.makeText(context, I18n.tr("PIN yanlış"), Toast.LENGTH_SHORT).show()
         }
     }
     if (managing) {
@@ -109,6 +112,17 @@ fun SettingsScreen(model: MainViewModel) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        // Dil seçimi en üstte, hemen görünür: seçince tüm uygulama anında o dile geçer.
+        item {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                CText("Dil / Language", style = MaterialTheme.typography.titleMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Lang.values().forEach { option ->
+                        TextButton(option.label, { I18n.set(context, option) }, selected = I18n.lang == option)
+                    }
+                }
+            }
+        }
         item { CText("IPTV Listesi", style = MaterialTheme.typography.headlineSmall) }
         if (model.active != null) {
             item { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) { TextButton("Listeyi Yenile", model::reload) } }
@@ -123,7 +137,7 @@ fun SettingsScreen(model: MainViewModel) {
                     withPin {
                         showInput(context, "Yeni 4 haneli PIN", "", number = true) {
                             if (it.length == 4 && it.all(Char::isDigit)) model.updatePin(it)
-                            else Toast.makeText(context, "PIN 4 rakam olmalı", Toast.LENGTH_SHORT).show()
+                            else Toast.makeText(context, I18n.tr("PIN 4 rakam olmalı"), Toast.LENGTH_SHORT).show()
                         }
                     }
                 })
@@ -232,7 +246,7 @@ fun SettingsScreen(model: MainViewModel) {
                 if (profile.cloudId.isNotEmpty()) {
                     TextButton("Siteden yönetilir", {
                         Toast.makeText(context,
-                            "Bu liste siteden yönetilir. Kaldırmak için sitede \"Listeyi TV'den kaldır\"a basın veya bağlantıyı kesin.",
+                            I18n.tr("Bu liste siteden yönetilir. Kaldırmak için sitede \"Listeyi TV'den kaldır\"a basın veya bağlantıyı kesin."),
                             Toast.LENGTH_LONG).show()
                     })
                 } else TextButton(if (confirmDelete == profile.id) "Silmek için tekrar bas" else "Sil", {
