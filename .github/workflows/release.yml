@@ -96,6 +96,8 @@ jobs:
         run: |
           NOTES_ARG="--generate-notes"
           [ -f RELEASE_NOTES.md ] && NOTES_ARG="--notes-file RELEASE_NOTES.md"
+          # Sabit adlı kopya: siteden doğrudan indirme için (.../releases/latest/download/LiLiPlayer.apk)
+          cp "LiLiPlayer-${VERSION_NAME}.apk" LiLiPlayer.apk
           gh release create "$GITHUB_REF_NAME" \
-            "LiLiPlayer-${VERSION_NAME}.apk" "LiLiPlayer-${VERSION_NAME}.apk.sha256" update.json \
+            "LiLiPlayer-${VERSION_NAME}.apk" LiLiPlayer.apk "LiLiPlayer-${VERSION_NAME}.apk.sha256" update.json \
             --title "LiLiPlayer ${VERSION_NAME}" $NOTES_ARG

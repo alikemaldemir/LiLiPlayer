@@ -89,3 +89,6 @@ Ana sayfada 2 sn içinde iki kez Geri = doğrudan çıkış (onay penceresi yok)
 
 ## 0.8.8
 Site adresi artık `/yukle` (ana sayfa tanıtım sitesi oldu).
+
+## 0.8.9
+Site adresi `https://liliplayer.com/yukle` oldu.

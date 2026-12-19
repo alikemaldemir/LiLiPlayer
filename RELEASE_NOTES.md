@@ -1,1 +1,1 @@
-Liste yükleme adresi yeni vitrin sitesinin /yukle sayfasına taşındı.
+Site adresi artık liliplayer.com.
