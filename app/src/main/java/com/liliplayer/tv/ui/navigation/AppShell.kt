@@ -100,12 +100,21 @@ fun AppShell(model: MainViewModel = viewModel()) {
         showConfirm(activity, "LiLiPlayer'dan çıkılsın mı?", "Çıkış") { activity.finishAffinity() }
     }
 
-    // Geri: içerik -> menü -> Ana Sayfa -> çıkış onayı.
+    // Geri: diğer bölümlerde içerik -> menü -> Ana Sayfa. Ana Sayfa'da 2 sn içinde iki kez Geri = doğrudan çıkış.
+    var lastHomeBack by remember { mutableStateOf(0L) }
     BackHandler {
         when {
-            !railFocused -> focusRail()
+            section != Section.HOME && !railFocused -> focusRail()
             section != Section.HOME -> goHome()
-            else -> confirmExit()
+            else -> {
+                val now = System.currentTimeMillis()
+                if (now - lastHomeBack < 2_000) {
+                    activity.finishAffinity()
+                } else {
+                    lastHomeBack = now
+                    android.widget.Toast.makeText(activity, "Çıkmak için tekrar Geri'ye basın", android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
         }
     }
 

@@ -83,3 +83,6 @@ Cihaza göre başlatıcı girişi: TV afişi için `LauncherTv`, telefon için `
 
 ## 0.8.6
 TV girişi (LauncherTv) varsayılan açık; ilk açılışa bağımlılık kalktı.
+
+## 0.8.7
+Ana sayfada 2 sn içinde iki kez Geri = doğrudan çıkış (onay penceresi yok).
