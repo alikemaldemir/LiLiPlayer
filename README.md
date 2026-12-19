@@ -77,3 +77,6 @@ Yeni oynatıcı alt paneli (daire düğmeler, ses çubuğu, hız/bilgi/ekran boy
 
 ## 0.8.4
 TV afişi (geniş), ana sayfa açılış kayması düzeltmesi, alt panel ses çubuğu kaldırıldı (odak takılıyordu).
+
+## 0.8.5
+Cihaza göre başlatıcı girişi: TV afişi için `LauncherTv`, telefon için `LauncherPhone` (activity-alias, LauncherSwitch).

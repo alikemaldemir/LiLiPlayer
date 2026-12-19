@@ -1,1 +1,1 @@
-TV için geniş uygulama afişi (Fire TV, Mi Box), ana sayfa açılış kayması düzeltildi, alt panelden ses çubuğu kaldırıldı.
+TV'de geniş afiş: Fire TV, Mi Box ve Android TV için ayrı başlatıcı girişi.

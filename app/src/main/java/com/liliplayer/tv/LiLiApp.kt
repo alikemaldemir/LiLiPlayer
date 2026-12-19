@@ -66,6 +66,7 @@ class LiLiApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        LauncherSwitch.apply(this)
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             // Adreslerde şifre bulunabileceği için bağlantılar rapordan çıkarılır.
