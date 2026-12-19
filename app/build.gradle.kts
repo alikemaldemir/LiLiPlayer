@@ -13,8 +13,8 @@ android {
         applicationId = "com.liliplayer.tv"
         minSdk = 23
         targetSdk = 35
-        versionCode = 13
-        versionName = "0.8.3"
+        versionCode = 14
+        versionName = "0.8.4"
     }
 
     // Debug derlemeler (geliştirme): herkese açık, gizli olmayan debug anahtarı.

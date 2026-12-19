@@ -316,10 +316,6 @@ private fun Controls(state: PlayerUiState, request: PlayRequest, live: Boolean, 
                 GlyphButton(Glyph.FORWARD, "10 saniye ileri", { actions.skip(10) })
             }
             if (hasNext) GlyphButton(Glyph.NEXT, if (live) "Sonraki Kanal" else "Sonraki Bölüm", { actions.step(1) })
-            if (!compact) {
-                GlyphButton(Glyph.VOLUME, "Ses", { actions.setVolume(if (state.volume > 0f) 0f else 1f) })
-                VolumeSlider(state.volume, actions)
-            }
             if (live) {
                 Text("CANLI", color = LiLiColors.Turquoise, style = MaterialTheme.typography.labelLarge)
             } else {
@@ -541,48 +537,6 @@ private fun GlyphButton(glyph: Glyph, description: String, onClick: () -> Unit, 
         focusedScale = 1.1f,
     ) {
         GlyphIcon(glyph, Modifier.padding(11.dp))
-    }
-}
-
-/** Ses seviyesi çubuğu (uygulama içi). Odaktayken sol/sağ %5 değiştirir. */
-@Composable
-private fun VolumeSlider(volume: Float, actions: PlayerActions) {
-    var focused by remember { mutableStateOf(false) }
-    Box(
-        Modifier
-            .width(130.dp)
-            .height(30.dp)
-            .onFocusChanged { focused = it.isFocused }
-            .onPreviewKeyEvent { event ->
-                val native = event.nativeKeyEvent
-                val code = native.keyCode
-                if (code != android.view.KeyEvent.KEYCODE_DPAD_LEFT && code != android.view.KeyEvent.KEYCODE_DPAD_RIGHT) {
-                    false
-                } else {
-                    if (native.action == android.view.KeyEvent.ACTION_DOWN) {
-                        val delta = if (code == android.view.KeyEvent.KEYCODE_DPAD_LEFT) -0.05f else 0.05f
-                        actions.setVolume((volume + delta).coerceIn(0f, 1f))
-                    }
-                    true
-                }
-            }
-            .focusable()
-            .pointerInput(Unit) {
-                detectTapGestures { offset -> actions.setVolume((offset.x / size.width).coerceIn(0f, 1f)) }
-            }
-            .pointerInput(Unit) {
-                detectHorizontalDragGestures { change, _ ->
-                    actions.setVolume((change.position.x / size.width).coerceIn(0f, 1f))
-                }
-            },
-        contentAlignment = Alignment.CenterStart,
-    ) {
-        val track = if (focused) 6.dp else 4.dp
-        Box(Modifier.fillMaxWidth().height(track).clip(RoundedCornerShape(3.dp)).background(Color.White.copy(alpha = 0.3f)))
-        Box(Modifier.fillMaxWidth(volume).height(track).clip(RoundedCornerShape(3.dp)).background(Color.White))
-        Canvas(Modifier.fillMaxWidth().height(22.dp)) {
-            drawCircle(Color.White, radius = (if (focused) 9.dp else 7.dp).toPx(), center = Offset(size.width * volume, size.height / 2))
-        }
     }
 }
 

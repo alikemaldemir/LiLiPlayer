@@ -74,3 +74,6 @@ Açılışta üstte "Güncelle" düğmesi; arama kutusu sayfada ve anlık sonuç
 
 ## 0.8.3
 Yeni oynatıcı alt paneli (daire düğmeler, ses çubuğu, hız/bilgi/ekran boyutu). Sonraki bölüm uyarısı son 1,5 dakika.
+
+## 0.8.4
+TV afişi (geniş), ana sayfa açılış kayması düzeltmesi, alt panel ses çubuğu kaldırıldı (odak takılıyordu).

@@ -1,5 +1,7 @@
 package com.liliplayer.tv.ui.home
 
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.clip
@@ -80,6 +82,13 @@ fun HomeScreen(model: MainViewModel) {
         }
     }
     RequestFocus(if (returnKey != null) returnFocus else heroFocus)
+    // Açılışta liste, odak ve içerik yüklenmesi yüzünden yukarı kayık kalabiliyordu: banner tam görünsün.
+    if (returnKey == null) {
+        LaunchedEffect(featured.id, rows.size) {
+            repeat(3) { withFrameNanos { } }
+            listState.scrollToItem(0)
+        }
+    }
 
     LazyColumn(
         state = listState,

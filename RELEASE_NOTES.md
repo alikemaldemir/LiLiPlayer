@@ -1,1 +1,1 @@
-Yeni oynatıcı alt paneli: ince ilerleme çubuğu, 10 sn geri/ileri, ses, altyazı, ses dili, hız, bilgi, ekran boyutu. Sonraki bölüm uyarısı son 1,5 dakikada.
+TV için geniş uygulama afişi (Fire TV, Mi Box), ana sayfa açılış kayması düzeltildi, alt panelden ses çubuğu kaldırıldı.
