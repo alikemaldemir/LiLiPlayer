@@ -80,3 +80,6 @@ TV afişi (geniş), ana sayfa açılış kayması düzeltmesi, alt panel ses çu
 
 ## 0.8.5
 Cihaza göre başlatıcı girişi: TV afişi için `LauncherTv`, telefon için `LauncherPhone` (activity-alias, LauncherSwitch).
+
+## 0.8.6
+TV girişi (LauncherTv) varsayılan açık; ilk açılışa bağımlılık kalktı.

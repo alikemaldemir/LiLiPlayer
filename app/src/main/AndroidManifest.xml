@@ -20,7 +20,7 @@
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenLayout|screenSize|smallestScreenSize"
             android:exported="true"
             android:screenOrientation="landscape" />
-        <!-- Telefon/tablet başlatıcı girişi: kare simge. TV'de uygulama açılınca kapatılır (LauncherSwitch). -->
+        <!-- Telefon/tablet başlatıcı girişi: kare simge. Telefon başlatıcıları LEANBACK girişini görmez. -->
         <activity-alias
             android:name=".LauncherPhone"
             android:targetActivity=".MainActivity"
@@ -33,11 +33,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
-        <!-- TV (Android TV, Fire TV, Mi Box) girişi: geniş afiş. TV'de uygulama açılınca etkinleştirilir. -->
+        <!-- TV (Android TV, Fire TV, Mi Box) girişi: geniş afiş. Baştan açık; TV başlatıcıları yalnızca bunu listeler. -->
         <activity-alias
             android:name=".LauncherTv"
             android:targetActivity=".MainActivity"
-            android:enabled="false"
+            android:enabled="true"
             android:exported="true"
             android:banner="@drawable/banner"
             android:icon="@drawable/ic_launcher"
