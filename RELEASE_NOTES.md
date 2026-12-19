@@ -1,1 +1,1 @@
-Ana sayfada iki kez Geri'ye basınca doğrudan çıkış.
+Liste yükleme adresi yeni vitrin sitesinin /yukle sayfasına taşındı.
