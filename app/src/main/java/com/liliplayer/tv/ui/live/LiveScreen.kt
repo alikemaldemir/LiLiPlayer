@@ -10,11 +10,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -28,7 +31,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
@@ -71,6 +78,19 @@ fun LiveScreen(model: MainViewModel) {
                 (query.isEmpty() || it.title.contains(query, ignoreCase = true))
         }
     }
+    // Geniş ekranda (TV, tablet, yatay telefon) OK: önce önizleme, ikinci OK: tam ekran.
+    // Dar ekranda (dikey telefon) OK doğrudan tam ekran açar.
+    val wide = LocalConfiguration.current.screenWidthDp >= 720
+    val preview = remember { LivePreview(context) }
+    DisposableEffect(Unit) { onDispose { preview.release() } }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle) {
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) preview.release() }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+    // Geri tuşu önce önizlemeyi kapatır.
+    BackHandler(enabled = preview.item != null) { preview.release() }
     var panelOpen by rememberSaveable(model.railEntry) { mutableStateOf(true) }
     var focusList by remember { mutableStateOf(false) }
     val selectedFocus = remember { FocusRequester() }
@@ -145,8 +165,17 @@ fun LiveScreen(model: MainViewModel) {
         ) {
             itemsIndexed(channels, key = { _, it -> it.id }) { index, channel ->
                 val play = {
+                    // Tam ekrandan önce önizleme kapanır: sağlayıcıya tek bağlantı gider.
+                    preview.release()
                     model.lastOpened = channel.id
                     model.play(context, channel, channels)
+                }
+                val activate = {
+                    when {
+                        !wide -> play()
+                        preview.item?.id == channel.id -> play()
+                        else -> preview.show(channel)
+                    }
                 }
                 var modifier = Modifier
                     .fillMaxWidth()
@@ -156,7 +185,7 @@ fun LiveScreen(model: MainViewModel) {
                 if (channel.id == returnId) modifier = modifier.focusRequester(returnFocus)
                 else if (index == 0 && focusList) modifier = modifier.focusRequester(firstChannelFocus)
                 FocusableSurface(
-                    onClick = play,
+                    onClick = activate,
                     onLongClick = {
                         showChoices(context, channel.title, listOf(
                             (if (model.isFavorite(channel)) "Favorilerden çıkar" else "Favorilere ekle") to
@@ -195,14 +224,24 @@ fun LiveScreen(model: MainViewModel) {
                 .padding(start = 12.dp, end = LiLiDimens.SafeHorizontal, top = LiLiDimens.SafeVertical),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            if (wide) {
+                LivePreviewBox(preview, Modifier.fillMaxWidth().widthIn(max = 420.dp))
+                preview.item?.let {
+                    Text("▶ " + it.title, style = MaterialTheme.typography.bodySmall, color = LiLiColors.Turquoise,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
             val channel = focused
             if (channel != null) {
-                Text(channel.title, style = MaterialTheme.typography.headlineSmall,
-                    maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text("OK: izle  •  OK basılı tut: favori / gizle", style = MaterialTheme.typography.bodySmall,
-                    color = LiLiColors.Turquoise)
+                Text(channel.title,
+                    style = if (wide) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall,
+                    maxLines = if (wide) 1 else 2, overflow = TextOverflow.Ellipsis)
+                Text(
+                    if (wide) "OK: önizleme  •  tekrar OK: tam ekran  •  OK basılı tut: favori / gizle"
+                    else "OK: izle  •  OK basılı tut: favori / gizle",
+                    style = MaterialTheme.typography.bodySmall, color = LiLiColors.Turquoise)
                 val upcoming = schedules[channel.id].orEmpty()
-                    .filter { it.end > System.currentTimeMillis() }.take(5)
+                    .filter { it.end > System.currentTimeMillis() }.take(if (wide) 3 else 5)
                 if (upcoming.isEmpty()) {
                     Text("Yayın akışı bilgisi yok.", color = LiLiColors.Muted)
                 }
@@ -213,7 +252,7 @@ fun LiveScreen(model: MainViewModel) {
                             style = MaterialTheme.typography.labelLarge,
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(it.description, style = MaterialTheme.typography.bodySmall,
-                            color = LiLiColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            color = LiLiColors.Muted, maxLines = if (wide) 1 else 2, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }

@@ -114,6 +114,10 @@ object Translations {
         "Favorilerden çıkar" to "Remove from favorites", "Favorilere ekle" to "Add to favorites", "Kanalı gizle" to "Hide channel",
         "OK: izle  •  OK basılı tut: favori / gizle" to "OK: watch  •  Hold OK: favorite / hide",
         "Yayın akışı bilgisi yok." to "No program guide available.",
+        "OK: önizleme  •  tekrar OK: tam ekran  •  OK basılı tut: favori / gizle" to
+            "OK: preview  •  OK again: full screen  •  Hold OK: favorite / hide",
+        "Önizleme için bir kanala OK'a basın" to "Press OK on a channel to preview it",
+        "Önizleme açılamadı. Tam ekran için tekrar OK'a basın." to "Preview could not open. Press OK again for full screen.",
         // Kabuk
         "LiLiPlayer'dan çıkılsın mı?" to "Exit LiLiPlayer?", "Çıkmak için tekrar Geri'ye basın" to "Press Back again to exit",
         "İzleme geçmişi silinsin mi?" to "Clear watch history?",
