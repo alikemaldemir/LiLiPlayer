@@ -7,3 +7,6 @@ Site adresi artık liliplayer.com.
 
 ## 0.9.1
 - Canlı TV: bir kanala OK basınca sağda küçük canlı önizleme açılır, ikinci OK tam ekran oynatıcıyı açar. Geri tuşu önce önizlemeyi kapatır. Dikey telefonda eski davranış (OK doğrudan tam ekran) korunur.
+
+## 0.9.2
+- Canlı TV: önizlemede ikinci OK tam ekrana kesintisiz geçer; aynı oynatıcı devredilir, kanal yeniden açılmaz (takılma/dönme yok).

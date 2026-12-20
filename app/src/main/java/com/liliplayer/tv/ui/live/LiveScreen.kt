@@ -165,8 +165,8 @@ fun LiveScreen(model: MainViewModel) {
         ) {
             itemsIndexed(channels, key = { _, it -> it.id }) { index, channel ->
                 val play = {
-                    // Tam ekrandan önce önizleme kapanır: sağlayıcıya tek bağlantı gider.
-                    preview.release()
+                    // Önizlemedeki yayın kesilmeden tam ekrana devredilir; başka kanalsa önizleme kapanır.
+                    if (!preview.handOff(channel.id)) preview.release()
                     model.lastOpened = channel.id
                     model.play(context, channel, channels)
                 }

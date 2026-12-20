@@ -166,7 +166,9 @@ class PlayerActivity : ComponentActivity() {
         val loadControl = DefaultLoadControl.Builder()
             .setBufferDurationsMs(15_000, 50_000, 1_500, 3_000)
             .build()
-        val exo = ExoPlayer.Builder(this)
+        // Canlı TV önizlemesinden geliyorsa aynı oynatıcı kullanılır: yayın yeniden açılmaz, takılma olmaz.
+        val handed = if (isLive) app.takeHandoff(request.items[index].id) else null
+        val exo = handed ?: ExoPlayer.Builder(this)
             .setMediaSourceFactory(DefaultMediaSourceFactory(this).setDataSourceFactory(dataSource))
             .setLoadControl(loadControl)
             .setAudioAttributes(
@@ -178,7 +180,13 @@ class PlayerActivity : ComponentActivity() {
             )
             .setHandleAudioBecomingNoisy(true)
             .build()
-        exo.setMediaItems(request.items.map { toExo(it) }, index, if (isLive) C.TIME_UNSET else position)
+        if (handed != null) {
+            // Çalan kanal yerinde kalır; önceki ve sonraki kanallar kuyruğa eklenir (kanal değiştirme için).
+            exo.addMediaItems(0, request.items.subList(0, index).map { toExo(it) })
+            exo.addMediaItems(request.items.subList(index + 1, request.items.size).map { toExo(it) })
+        } else {
+            exo.setMediaItems(request.items.map { toExo(it) }, index, if (isLive) C.TIME_UNSET else position)
+        }
         exo.addListener(listener)
         exo.volume = state.volume
         exo.playWhenReady = isLive || resumePlaying

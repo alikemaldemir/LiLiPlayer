@@ -62,6 +62,7 @@ class LivePreview(context: Context) {
 
     fun show(channel: MediaItem) {
         release()
+        (appContext as LiLiApp).dropHandoff()
         item = channel
         failed = false
         retries = 0
@@ -84,6 +85,21 @@ class LivePreview(context: Context) {
         exo.playWhenReady = true
         exo.prepare()
         player = exo
+    }
+
+    /**
+     * Önizlemede çalan oynatıcıyı kapatmadan tam ekran oynatıcıya devreder (kesintisiz geçiş).
+     * Önizleme bu kanala ait değilse veya hata verdiyse false döner; çağıran [release] ile kapatır.
+     */
+    fun handOff(channelId: String): Boolean {
+        val exo = player ?: return false
+        if (item?.id != channelId || failed) return false
+        handler.removeCallbacksAndMessages(null)
+        exo.removeListener(listener)
+        player = null
+        item = null
+        (appContext as LiLiApp).putHandoff(LiLiApp.PlayerHandoff(exo, channelId))
+        return true
     }
 
     fun release() {
@@ -153,6 +169,7 @@ fun LivePreviewBox(preview: LivePreview, modifier: Modifier = Modifier) {
                     }
                 },
                 update = { it.player = exo },
+                onRelease = { it.player = null },
                 modifier = Modifier.fillMaxSize(),
             )
         } else {

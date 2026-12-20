@@ -19,6 +19,7 @@ import com.liliplayer.tv.data.remote.IptvClient
 import com.liliplayer.tv.player.PlayRequest
 import com.liliplayer.tv.update.AppUpdater
 import com.liliplayer.tv.update.UpdateClient
+import androidx.media3.exoplayer.ExoPlayer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -79,4 +80,30 @@ class LiLiApp : Application() {
 
     /** Oynatıcıya verilen liste. Intent boyut sınırını aşmamak için bellekte tutulur. */
     var playRequest: PlayRequest? = null
+
+    /**
+     * Canlı TV önizlemesinden tam ekrana devredilen oynatıcı: aynı bağlantı sürer, kanal yeniden açılmaz.
+     * [takeHandoff] kanal eşleşmezse oynatıcıyı serbest bırakır; böylece sahipsiz oynatıcı kalmaz.
+     */
+    class PlayerHandoff(val player: ExoPlayer, val channelId: String)
+
+    private var handoff: PlayerHandoff? = null
+
+    fun putHandoff(value: PlayerHandoff) {
+        handoff?.player?.release()
+        handoff = value
+    }
+
+    fun takeHandoff(channelId: String): ExoPlayer? {
+        val h = handoff ?: return null
+        handoff = null
+        if (h.channelId == channelId) return h.player
+        h.player.release()
+        return null
+    }
+
+    fun dropHandoff() {
+        handoff?.player?.release()
+        handoff = null
+    }
 }
